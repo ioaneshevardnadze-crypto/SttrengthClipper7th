@@ -60,12 +60,27 @@ public class StrengthClipperClient implements ClientModInitializer {
                 Recorder.stop();
                 msg(mc, "\u00a7eStrengthClipper: recording saved");
             } else {
-                Recorder.start(mc.getWindowTitle());
+                Recorder.start(findWindowTitle(mc));
                 msg(mc, "\u00a7cStrengthClipper: \u25cf recording");
             }
         } catch (Exception e) {
             msg(mc, "\u00a7cStrengthClipper: could not start (is ffmpeg installed?)");
         }
+    }
+
+    // getWindowTitle() is private in MinecraftClient, so find it by signature (works with any mapping names)
+    private static String findWindowTitle(MinecraftClient mc) {
+        for (java.lang.reflect.Method m : MinecraftClient.class.getDeclaredMethods()) {
+            if (m.getParameterCount() == 0 && m.getReturnType() == String.class
+                    && !java.lang.reflect.Modifier.isStatic(m.getModifiers())) {
+                try {
+                    m.setAccessible(true);
+                    Object r = m.invoke(mc);
+                    if (r instanceof String str && str.startsWith("Minecraft")) return str;
+                } catch (Throwable ignored) {}
+            }
+        }
+        return null; // fallback: record the whole desktop
     }
 
     private static void doClip(MinecraftClient mc, int s) {
