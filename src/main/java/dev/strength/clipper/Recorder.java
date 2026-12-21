@@ -44,7 +44,7 @@ public class Recorder {
         String name = "Recording_" + new SimpleDateFormat("yyyy-MM-dd_HH-mm-ss").format(new Date());
 
         List<String> cmd = new ArrayList<>(List.of(ffmpeg(), "-y", "-hide_banner", "-loglevel", "warning",
-                "-f", "gdigrab", "-framerate", String.valueOf(c.fps), "-draw_mouse", "1", "-i", "title=" + windowTitle));
+                "-f", "gdigrab", "-framerate", String.valueOf(c.fps), "-draw_mouse", "1", "-i", windowTitle == null ? "desktop" : "title=" + windowTitle));
 
         int audio = 0;
         if (!c.mic.isBlank()) {
