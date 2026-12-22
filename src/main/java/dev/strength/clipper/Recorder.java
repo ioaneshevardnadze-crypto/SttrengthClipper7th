@@ -11,8 +11,8 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
- * Runs ONE external ffmpeg process (separate from Minecraft's render thread, GPU-encoded with NVENC),
- * so recording costs almost no in-game FPS. It writes:
+ * Runs ONE external ffmpeg process (separate from Minecraft's render thread),
+ * so recording costs little in-game FPS. It writes:
  *   - the long recording  -> StrengthClipper/Videos/*.mkv
  *   - a rolling 2-second segment buffer -> StrengthClipper/.buffer  (used by the Medal Clipper)
  */
@@ -65,9 +65,11 @@ public class Recorder {
         }
 
         cmd.addAll(List.of("-c:v", c.encoder));
+        String pixFmt = "yuv420p";
         if (c.encoder.contains("nvenc")) cmd.addAll(List.of("-preset", "p1"));
+        else if (c.encoder.contains("qsv")) { cmd.addAll(List.of("-preset", "veryfast")); pixFmt = "nv12"; }
         else cmd.addAll(List.of("-preset", "ultrafast"));
-        cmd.addAll(List.of("-b:v", c.bitrate, "-pix_fmt", "yuv420p",
+        cmd.addAll(List.of("-b:v", c.bitrate, "-pix_fmt", pixFmt,
                 "-force_key_frames", "expr:gte(t,n_forced*" + SEGMENT_SECONDS + ")"));
         if (audio > 0) cmd.addAll(List.of("-c:a", "aac", "-b:a", "160k"));
 
